@@ -1,0 +1,50 @@
+{
+  "unihan": {
+    "sha256": "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e",
+    "file_size_bytes": 8340649,
+    "version": "18.0.0",
+    "download_url": "https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip"
+  },
+  "unicode_license": {
+    "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "file_size_bytes": 1995,
+    "version": "current notice",
+    "download_url": "https://www.unicode.org/license.txt"
+  },
+  "libhangul": {
+    "sha256": "b1004034589f1357daaea3534a6136f6b5ef825afa8779886b20f0b7908bbe3b",
+    "file_size_bytes": 6452537,
+    "version": "717409ce61524bb3d8426060a384822f21354c62",
+    "download_url": "https://raw.githubusercontent.com/libhangul/libhangul/717409ce61524bb3d8426060a384822f21354c62/data/hanja/hanja.txt"
+  },
+  "bccwj_suw": {
+    "sha256": "06c642e6e4ffdeadd4d76ea7497615992dc913207f8502ee43277a60a64e8183",
+    "file_size_bytes": 8334169,
+    "version": "1.1 (2017-08-31 manual; repository 2021)",
+    "download_url": "https://repository.ninjal.ac.jp/record/3235/files/BCCWJ_frequencylist_suw_ver1_1.zip"
+  },
+  "jmdict_e": {
+    "sha256": "d566263c47958eeb37a4fc1f321619095c4b7646a4f9436256f58d6a035f340a",
+    "file_size_bytes": 10645733,
+    "version": "2026-12-20",
+    "download_url": "https://www.edrdg.org/pub/Nihongo/JMdict_e.gz"
+  },
+  "kanjidic2": {
+    "sha256": "29777f5453c66b18ddb4978420d2cde7ccea01cf0a1df2feb4959cfc79e2f434",
+    "file_size_bytes": 1488580,
+    "version": "2026-12-20",
+    "download_url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
+  },
+  "opensubtitles_ja": {
+    "sha256": "581dd106a134ff9f2706e23cde9fe95cd24d96ead6357cd3bd3bba9e166a764e",
+    "file_size_bytes": 402792,
+    "version": "2018; bd9e23103f0a7f89b4c604ecf8638e6f62ee0211",
+    "download_url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/bd9e23103f0a7f89b4c604ecf8638e6f62ee0211/content/2018/ja/ja_full.txt"
+  },
+  "n3_anki": {
+    "sha256": "68b5daecfa825d859932213e9f82e552d3b4424320b2953aa233121ec4bcdbce",
+    "file_size_bytes": 3691270,
+    "version": "2026-10-26 (AnkiWeb page; actual snapshot locked)",
+    "download_url": "https://ankiweb.net/svc/shared/download-deck/980949395 (requires server-issued temporary public key from item-info)"
+  }
+}

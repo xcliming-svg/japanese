@@ -1,0 +1,23 @@
+{
+  "sentences": 972,
+  "unique_word_ids": 972,
+  "review_slots": 1941,
+  "source_exceptions": 302,
+  "coverage": {
+    "sentence_reading_reconstructed": 972,
+    "designated_spans": 2913,
+    "ruby_kanji_characters": 5495,
+    "ruby_runs": 3378,
+    "total_kanji_characters": 5495,
+    "general_links": 63
+  },
+  "word_meanings": 972,
+  "word_readings": 972,
+  "kanji_records": 700,
+  "kanji_ko_sound": 700,
+  "kanji_ko_full": 598,
+  "kanji_on": 699,
+  "kanji_kun": 612,
+  "unresolved": [],
+  "source_notes": "Source reading/translation are drafts, not independent linguistic verification; Janome used only for exact dictionary matches outside explicit spans."
+}

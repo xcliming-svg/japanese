@@ -1,0 +1,8 @@
+node_modules/
+dist/
+original/
+*.tar.gz
+__pycache__/
+
+/source.b64
+/source.zip
