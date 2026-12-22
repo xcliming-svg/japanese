@@ -100,3 +100,52 @@ export function validateState(s,ids){
 }
 export const positionKey=(date,f)=>[date,f.type,f.type==='sentence'?'all':f.scope,f.filter].join('|');
 export const naverUrl=word=>'https://ja.dict.naver.com/#/search?query='+encodeURIComponent(word);
+
+// Keep authored Japanese word order; each bracketed translation span maps to its source chunk.
+export function translationParts(annotated,sentence){
+ const roles=sentence.chunks.filter(c=>c.role==='target'||c.role==='review');
+ if(typeof annotated!=='string')return [{text:sentence.ko,role:undefined}];
+ const parts=[];let i=0,pos=0;
+ for(const m of annotated.matchAll(/\[([^\[\]]+)\]/g)){
+  if(m.index>pos)parts.push({text:annotated.slice(pos,m.index),role:undefined});
+  parts.push({text:m[1],role:roles[i++]?.role});pos=m.index+m[0].length;
+ }
+ if(pos<annotated.length)parts.push({text:annotated.slice(pos),role:undefined});
+ if(i!==roles.length)return [{text:sentence.ko,role:undefined}];
+ return parts;
+}
+
+// Split unannotated gaps into Japanese word-like segments without cutting a ruby reading.
+// Study chunks stay intact; ordinary words are dictionary-search-only.
+export function dictionaryChunks(chunks,gapTokens){
+ const result=[];
+ for(const chunk of chunks){
+  if(chunk.wordId){result.push({...chunk,query:chunk.text,clickable:true});continue}
+  const boundaries=new Set([0,chunk.text.length]),queries=new Map();
+  let tokenOffset=0;
+  const tokens=Object.hasOwn(gapTokens,chunk.text)?gapTokens[chunk.text]:[[chunk.text,chunk.text]];
+  for(const [surface,base] of tokens){
+   const end=tokenOffset+surface.length;
+   boundaries.add(tokenOffset);boundaries.add(end);
+   queries.set(tokenOffset+':'+end,base);
+   tokenOffset=end;
+  }
+  let offset=0;
+  for(const p of chunk.parts){
+   if(p.reading)for(let k=offset+1;k<offset+p.text.length;k++)boundaries.delete(k);
+   offset+=p.text.length;
+  }
+  const points=[...boundaries].sort((a,b)=>a-b);
+  for(let i=0;i<points.length-1;i++){
+   const a=points[i],b=points[i+1],text=chunk.text.slice(a,b);
+   const parts=[];let off=0;
+   for(const p of chunk.parts){
+    const start=Math.max(a,off),end=Math.min(b,off+p.text.length);
+    if(start<end)parts.push({...p,text:p.text.slice(start-off,end-off)});
+    off+=p.text.length;
+   }
+   result.push({text,parts,start:chunk.start+a,end:chunk.start+b,role:'general',query:queries.get(a+':'+b)||text,clickable:/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Letter}\p{Number}]/u.test(text)});
+  }
+ }
+ return result;
+}

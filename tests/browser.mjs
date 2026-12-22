@@ -24,12 +24,25 @@ try{
   await btn(page,'오늘 학습').click();
   eq(await page.locator('.sentence').count(),20);
   await noOverflow(page,name+' / study: no horizontal overflow');
-  await page.locator('.sentence').first().locator('.word').click();
+  await page.locator('.sentence').first().locator('.word.target').click();
   eq(await page.locator('dialog').count(),1);
   const rect=await page.locator('dialog').boundingBox();assert.ok(rect.x>=-1&&rect.x+rect.width<=width+1&&rect.y>=-1&&rect.y+rect.height<=height+1);
   if(width<=630)assert.ok(Math.abs(rect.y+rect.height-height)<3);
   await btn(page,'사전 닫기').click();pass(name+' / dictionary within viewport');
   if(name==='mobile portrait'){
+    const row=page.locator('.sentence').nth(8);
+    eq(await row.locator('.translation').innerText(),'활동의 내용을 이번에도 알린다.');
+    eq(await row.locator('.translation .target').innerText(),'활동');
+    eq(await row.locator('.translation .review').count(),2);
+    eq(await row.locator('.translation .target').evaluate(el=>getComputedStyle(el).color),await row.locator('.japanese .target').evaluate(el=>getComputedStyle(el).color));
+    eq(await row.locator('.translation .review').first().evaluate(el=>getComputedStyle(el).color),await row.locator('.japanese .review').first().evaluate(el=>getComputedStyle(el).color));
+    await page.locator('.sentence').nth(2).getByRole('button',{name:'もう一度 사전',exact:true}).click();
+    eq(await page.locator('dialog .dict-meaning').count(),0);
+    eq(await page.locator('dialog .kanji-list').count(),0);
+    eq(await page.locator('dialog a').getAttribute('href'),'https://ja.dict.naver.com/#/search?query='+encodeURIComponent('もう一度'));
+    await btn(page,'사전 닫기').click();
+    eq(await page.locator('.sentence .known').first().innerText(),'안다');
+    pass('literal translation order, matching role colors, ordinary-word search-only popup, rating label');
     // Every display toggle combination.
     for(const ruby of [false,true])for(const meaning of [false,true])for(const first of [false,true]){
       for(const [label,v] of [['후리가나',ruby],['뜻',meaning],['뜻 먼저 보기',first]])if((await aria(page,label).getAttribute('aria-checked'))!==String(v))await aria(page,label).click();
@@ -47,8 +60,8 @@ try{
     await group(page,'문장 상태 필터').getByRole('button',{name:'전체'}).click();
     await btn(page,'플래시카드').click();
     eq(await page.locator('.flash-position strong').innerText(),'1 / 20');
-    eq(await page.locator('.flash-card + .rate .known').getAttribute('aria-pressed'),'true');
-    await page.locator('.flash-card + .rate .unknown').click();
+    eq(await page.locator('.flash-stage + .rate .known').getAttribute('aria-pressed'),'true');
+    await page.locator('.flash-stage + .rate .unknown').click();
     await page.locator('.flash-card .card-side').tap();
     eq(await page.locator('.card-side').innerText(),'일본어');
     await page.locator('.flash-card .word').first().tap();
@@ -57,6 +70,7 @@ try{
     eq(await page.locator('.card-side').innerText(),'일본어');
     await btn(page,'카드 뒤집기').click();
     eq(await page.locator('.card-side').innerText(),'한국어');
+    eq(await page.locator('.flash-ko .target').innerText(),'확인해');
     await btn(page,'카드 뒤집기').click();
     eq(await page.locator('.card-side').innerText(),'일본어');
     const cdp=await context.newCDPSession(page);
@@ -66,6 +80,7 @@ try{
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+direction*90,y:y+2}]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+direction*160,y:y+3}]});
+      await page.waitForFunction(dir=>{const el=document.querySelector('.flash-card');return el.classList.contains('dragging') && new DOMMatrixReadOnly(getComputedStyle(el).transform).m41*dir>40},direction);
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     }
     await swipe(-1);
@@ -75,9 +90,9 @@ try{
     await swipe(1);
     await page.waitForFunction(()=>document.querySelector('.flash-position strong').textContent==='3 / 20');
     await btn(page,'이전 카드').click();
-    eq(await page.locator('.flash-card + .rate .known').getAttribute('aria-pressed'),'true');
+    eq(await page.locator('.flash-stage + .rate .known').getAttribute('aria-pressed'),'true');
     await btn(page,'이전 카드').click();
-    eq(await page.locator('.flash-card + .rate .unknown').getAttribute('aria-pressed'),'true');
+    eq(await page.locator('.flash-stage + .rate .unknown').getAttribute('aria-pressed'),'true');
     eq(await page.locator('.flash-position strong').innerText(),'1 / 20');
     eq(await btn(page,'이전 카드').isEnabled(),false);
     await page.keyboard.press('ArrowRight');eq(await page.locator('.flash-position strong').innerText(),'2 / 20');
@@ -88,7 +103,7 @@ try{
     eq(await page.locator('.flash-position strong').innerText(),'1 / '+expected);
     await btn(page,'신규만').click();eq(await page.locator('.flash-position strong').innerText(),'1 / 20');
     await page.locator('.flash-card .word').tap();eq(await page.locator('dialog').count(),1);await btn(page,'사전 닫기').click();
-    await page.locator('.flash-card + .rate .known').click();
+    await page.locator('.flash-stage + .rate .known').click();
     await btn(page,'한국어 먼저').click();
     eq(await page.locator('.card-side').innerText(),'한국어');
     await aria(page,'뜻').click();assert.ok(await page.locator('.flash-ko').isVisible());
@@ -113,7 +128,7 @@ try{
     await btn(page,'학습 목록').click();await page.locator('.date-row').last().click();eq(await page.locator('.sentence').count(),12);
     await btn(page,'플래시카드').click();await btn(page,'문장').click();
     eq(await page.locator('.flash-position strong').innerText(),'1 / 12');
-    await page.locator('.flash-card + .rate .unknown').click();
+    await page.locator('.flash-stage + .rate .unknown').click();
     for(let i=0;i<11;i++)await btn(page,'다음 카드').click();
     eq(await btn(page,'다음 카드').isEnabled(),false);await btn(page,'모르는 카드 다시 학습').click();eq(await page.locator('.flash-position strong').innerText(),'1 / 1');pass('last day 12 cards, boundaries, review unknown');
   } else {

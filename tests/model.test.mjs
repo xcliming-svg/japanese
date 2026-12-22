@@ -121,3 +121,31 @@ test('swipe respects filtered deck including disappearance, last remaining card 
  assert.deepEqual(known.position,{id:'a',index:0});
  assert.equal(M.rateSwipe(ordered,states,'a','unknown','new'),null);
 });
+
+test('all 972 literal translations have exactly one colored span per designated Japanese occurrence, in source order',()=>{
+ const translations=JSON.parse(fs.readFileSync(new URL('../src/literal-ko.json',import.meta.url),'utf8'));
+ assert.deepEqual(new Set(Object.keys(translations)),ids);
+ for(const s of data.sentences){
+  const annotated=translations[s.id];
+  assert.equal([...annotated.matchAll(/\[([^\[\]]+)\]/g)].length,s.chunks.filter(c=>c.role==='target'||c.role==='review').length,s.order);
+  const parts=M.translationParts(annotated,s);
+  assert.equal(parts.map(p=>p.text).join(''),annotated.replace(/[\[\]]/g,''),s.order);
+  assert.deepEqual(parts.filter(p=>p.role).map(p=>p.role),s.chunks.filter(c=>c.role==='target'||c.role==='review').map(c=>c.role),s.order);
+ }
+ const s=data.sentences[8];
+ assert.equal(M.translationParts(translations[s.id],s).map(p=>p.text).join(''),'활동의 내용을 이번에도 알린다.');
+ assert.deepEqual(M.translationParts(translations[s.id],s).filter(p=>p.role).map(p=>p.text),['활동','내용','이번']);
+});
+
+test('ordinary Japanese words are searchable without splitting ruby runs or replacing designated chunks',()=>{
+ const gaps=JSON.parse(fs.readFileSync(new URL('../src/general-words.json',import.meta.url),'utf8'));
+ for(const s of data.sentences){
+  for(const c of s.chunks)if(!c.wordId)assert.ok(Object.hasOwn(gaps,c.text));
+  const chunks=M.dictionaryChunks(s.chunks,gaps);
+  assert.equal(chunks.map(c=>c.text).join(''),s.ja,s.order);
+  assert.equal(chunks.flatMap(c=>c.parts).map(p=>p.reading||p.text).join(''),s.chunks.flatMap(c=>c.parts).map(p=>p.reading||p.text).join(''),s.order);
+  assert.deepEqual(chunks.filter(c=>c.role==='target'||c.role==='review').map(c=>c.wordId),s.chunks.filter(c=>c.role==='target'||c.role==='review').map(c=>c.wordId),s.order);
+  for(const c of chunks)if(c.role==='general'&&c.clickable)assert.ok(/[\p{Letter}\p{Number}]/u.test(c.text));
+ }
+ assert.ok(M.dictionaryChunks(data.sentences[2].chunks,gaps).some(c=>c.text==='もう一度'&&c.role==='general'&&c.clickable));
+});
